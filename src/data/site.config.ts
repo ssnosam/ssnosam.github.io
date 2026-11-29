@@ -19,12 +19,6 @@ export const site = {
   formspreeFormId: 'mrenjbgj',
 };
 
-export const quickFacts = [
-  { emoji: '📍', text: 'Small town, CT &gt; Rochester, NY &gt; <strong>Portland, OR</strong>' },
-  { emoji: '🎓', text: 'BFA in New Media Design from RIT' },
-  { emoji: '🧸', text: 'A connoisseur of the cute &amp; cozy' },
-];
-
 export const skills = [
   'Product Discovery',
   'Systems Thinking',
