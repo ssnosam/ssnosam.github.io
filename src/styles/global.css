@@ -16,6 +16,10 @@
   --color-note-edge: #f2e2a0;
   --color-highlight: #f8cddf;
   --color-ink: #37313f;
+  /* accent and highlight as bare channels, for the translucent glows and the
+     marker-pen highlight; a page theme overrides these alongside the colors */
+  --color-accent-rgb: 160, 58, 96;
+  --color-highlight-rgb: 248, 205, 223;
 
   /* type: two families for all UI text. The handwriting face is decorative
      only, confined to the sticky note and polaroid caption. */
@@ -224,13 +228,13 @@ section[id] {
 .highlight {
   background-image: linear-gradient(
     to right,
-    rgba(248, 205, 223, 0) 0%,
-    rgba(248, 205, 223, 0.75) 1.5%,
-    rgba(248, 205, 223, 0.95) 6%,
-    rgba(248, 205, 223, 0.88) 50%,
-    rgba(248, 205, 223, 0.95) 93%,
-    rgba(248, 205, 223, 0.7) 98%,
-    rgba(248, 205, 223, 0) 100%
+    rgba(var(--color-highlight-rgb), 0) 0%,
+    rgba(var(--color-highlight-rgb), 0.75) 1.5%,
+    rgba(var(--color-highlight-rgb), 0.95) 6%,
+    rgba(var(--color-highlight-rgb), 0.88) 50%,
+    rgba(var(--color-highlight-rgb), 0.95) 93%,
+    rgba(var(--color-highlight-rgb), 0.7) 98%,
+    rgba(var(--color-highlight-rgb), 0) 100%
   );
   background-repeat: no-repeat;
   background-size: 100% 0.68em;
@@ -292,7 +296,7 @@ section[id] {
   gap: var(--space-2);
   background: linear-gradient(
     135deg,
-    var(--color-accent-soft) 0%,
+    var(--color-button-from, var(--color-accent-soft)) 0%,
     var(--color-accent) 55%,
     var(--color-accent-ink) 100%
   );
@@ -306,7 +310,7 @@ section[id] {
   cursor: pointer;
   font-size: var(--text-sm);
   box-shadow:
-    0 2px 10px rgba(160, 58, 96, 0.2),
+    0 2px 10px rgba(var(--color-accent-rgb), 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition:
     transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -334,8 +338,8 @@ section[id] {
   text-decoration: none;
   transform: translateY(-2px);
   box-shadow:
-    0 12px 28px rgba(160, 58, 96, 0.28),
-    0 0 0 8px rgba(160, 58, 96, 0.07),
+    0 12px 28px rgba(var(--color-accent-rgb), 0.28),
+    0 0 0 8px rgba(var(--color-accent-rgb), 0.07),
     inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
 

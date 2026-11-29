@@ -1,0 +1,33 @@
+/* The pet sitting page borrows Rover's palette, sampled from Rover's own
+   self-promotion flyer, so the page feels continuous with the profile it sends
+   people to: Rover green, the pale mint behind its headlines, near-black text,
+   and the yellow of its rating stars. Rover green is too light for text on
+   white (2.5:1), so it carries decoration only; links and button fills use a
+   deeper cut of the same hue. Only color tokens change: type, spacing, and
+   every shared component stay as the rest of the site has them. Applied to
+   <body> via BaseLayout's `theme`. */
+.theme-rover {
+  --color-bg: #f5fbf7;
+  --color-text: #1f2124;
+  --color-text-muted: #5b6168;
+  --color-border: #dfeee5;
+  --color-accent: #007a4b; /* 5.4:1 on white */
+  --color-accent-soft: #00bd70; /* Rover green */
+  --color-accent-ink: #00613c;
+  --color-accent-wash: #eaf7ef;
+  --color-grid: rgba(0, 189, 112, 0.06);
+  --color-highlight: #bae9ca; /* Rover mint */
+  --color-ink: #1f2124;
+
+  /* the same accent and highlight as channels, for the button glow and the
+     marker-pen highlight */
+  --color-accent-rgb: 0, 122, 75;
+  --color-highlight-rgb: 186, 233, 202;
+
+  /* the button gradient starts a step darker than Rover green so its white
+     label stays readable from end to end */
+  --color-button-from: #009a5c;
+
+  --rover-sun: #f5b915; /* rating star */
+  --rover-sun-wash: #fdda7a; /* the swoosh under "$20 credit" */
+}

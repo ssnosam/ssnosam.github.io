@@ -7,7 +7,10 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="container footer-bottom">
     <p class="made-with">Made with love <span aria-hidden="true">🌸</span></p>
-    <p class="copyright">&copy; {year} {site.name}</p>
+    <p class="footer-links">
+      <a href="/pet-sitting">Pet sitting in North Portland <span aria-hidden="true">🐾</span></a>
+      <span class="copyright">&copy; {year} {site.name}</span>
+    </p>
   </div>
 </footer>
 
@@ -35,9 +38,16 @@ const year = new Date().getFullYear();
     color: var(--color-ink);
   }
 
-  .copyright {
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
     margin: 0;
     font-size: var(--text-xs);
+  }
+
+  .copyright {
     color: var(--color-text-muted);
   }
 </style>

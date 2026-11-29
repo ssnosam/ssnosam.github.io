@@ -10,6 +10,8 @@ const links = [
   { label: 'My Work', href: '/work', match: '/work' },
   { label: 'Résumé', href: '/resume', match: '/resume', accent: true },
   { label: 'Contact', href: '/#contact', spy: 'contact' },
+  // the pet sitting side business, set apart from the portfolio links as a pill
+  { label: 'Book Pet Care', href: '/pet-sitting', match: '/pet-sitting', pill: true },
 ];
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -32,10 +34,12 @@ const isActive = (match: string) => path === match || path.startsWith(`${match}/
                 href={link.href}
                 class:list={[
                   { 'resume-link': link.accent },
+                  { 'nav-pill': link.pill },
                   { 'is-active': link.match !== undefined && isActive(link.match) },
                 ]}
                 data-spy={isHome ? link.spy : undefined}
               >
+                {link.pill && <span aria-hidden="true">🐾</span>}
                 {link.label}
               </a>
             </li>
@@ -143,6 +147,7 @@ const isActive = (match: string) => path === match || path.startsWith(`${match}/
 
   nav a {
     position: relative;
+    white-space: nowrap;
     color: var(--color-text-muted);
     font-weight: 500;
     font-size: var(--text-sm);
@@ -181,17 +186,55 @@ const isActive = (match: string) => path === match || path.startsWith(`${match}/
     color: var(--color-accent);
   }
 
+  /* Pet sitting is a side business rather than part of the design work, so
+     its link sits apart as a small pill instead of one more text link. It
+     takes the page's own palette: pink across the portfolio, Rover green on
+     the pet sitting page, where it deepens to mark the current page. The
+     `nav a` prefix keeps these ahead of the phone layout's link padding. */
+  nav a.nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--color-highlight);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-wash);
+    color: var(--color-accent);
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  nav a.nav-pill:hover {
+    background: var(--color-surface);
+    border-color: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+  }
+
+  /* a deeper wash rather than a solid fill, so the dark paw stays visible */
+  nav a.nav-pill.is-active {
+    background: var(--color-highlight);
+    border-color: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+    font-weight: 600;
+  }
+
+  nav a.nav-pill::after {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     nav a::after {
       transition: none;
     }
   }
 
-  /* On phones the links plus the name can't share one row, so the bar stacks
-     and the links wrap. Two stacked rows are too tall to pin to the top of a
-     phone screen, so the bar scrolls away here instead of sticking, leaving
-     the full viewport for reading. */
-  @media (max-width: 760px) {
+  /* Below about 900px the links (with the pet care pill) plus the name can't
+     share one row, so the bar stacks and the links wrap. Two stacked rows are
+     too tall to pin to the top of a small screen, so the bar scrolls away here
+     instead of sticking, leaving the full viewport for reading. */
+  @media (max-width: 900px) {
     .nav {
       position: static;
     }
