@@ -58,8 +58,8 @@ export const education = [
 
 export const personalInterests = [
   { emoji: '🐾', label: 'Animals & Critters' },
-  { emoji: '🎨', label: 'Arts & Crafts' },
-  { emoji: '🚴', label: 'Biking > Driving in PDX' },
+  { emoji: '🎨', label: 'Arts, Crafts, and DIY' },
+  { emoji: '🚴', label: 'Biking > Driving in NoPo' },
   { emoji: '🌸', label: 'Skincare' },
   { emoji: '🕵️', label: 'True Crime' },
 ];
