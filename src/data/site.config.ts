@@ -7,9 +7,10 @@ export const site = {
   // short enough for a search result; the full bio lives in `bio` below
   description:
     'Senior Product Designer with over 8 years designing scalable digital products and enterprise software across GRC and ESG technology.',
+  // HTML: rendered with set:html so key phrases can be bolded
   bio: [
-    "I'm a curious and creative person with over 8 years of experience designing scalable digital products and enterprise software solutions across complex industries, including Governance, Risk, and Compliance (GRC) and Environmental, Social, and Governance (ESG) technology. My expertise lies in end-to-end product design, product discovery, systems thinking, and interactive prototyping.",
-    'Throughout my career, from serving as a founding designer at Hatch Data through its acquisition by Measurabl, to leading platform design initiatives at Optro, I have specialized in turning intricate, data-heavy workflows into intuitive, user-centric experiences. I partner closely with product management, engineering, and data science teams to align strategic goals with user needs, drive product iteration, and elevate design.',
+    "I'm a curious and creative person with over 8 years of experience designing scalable digital products and enterprise software solutions across complex industries, including Governance, Risk, and Compliance (GRC) and Environmental, Social, and Governance (ESG) technology. <strong>My expertise lies in end-to-end product design, product discovery, systems thinking, and interactive prototyping.</strong>",
+    'Throughout my career, from serving as a founding designer at Hatch Data through its acquisition by Measurabl, to leading platform design initiatives at Optro, <strong>I have specialized in turning intricate, data-heavy workflows into intuitive, user-centric experiences.</strong> I partner closely with product management, engineering, and data science teams to align strategic goals with user needs, drive product iteration, and elevate design.',
   ],
   social: {
     linkedin: 'https://www.linkedin.com/in/ssnosam/',

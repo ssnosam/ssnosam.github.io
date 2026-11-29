@@ -26,9 +26,7 @@ import Polaroid from './Polaroid.astro';
       <p class="tilde reveal" style="--reveal-delay: 0.14s" aria-hidden="true">~</p>
 
       {site.bio.map((paragraph, i) => (
-        <p class="reveal" style={`--reveal-delay: ${0.2 + i * 0.08}s`}>
-          {paragraph}
-        </p>
+        <p class="bio reveal" style={`--reveal-delay: ${0.2 + i * 0.08}s`} set:html={paragraph} />
       ))}
       <div class="reveal" style="--reveal-delay: 0.36s">
         <ResumeCTA />
@@ -131,7 +129,8 @@ import Polaroid from './Polaroid.astro';
     text-align: center;
   }
 
-  .quick-facts :global(strong) {
+  .quick-facts :global(strong),
+  .bio :global(strong) {
     color: var(--color-text);
     font-weight: 600;
   }
