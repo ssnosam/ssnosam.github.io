@@ -180,6 +180,34 @@ import Polaroid from './Polaroid.astro';
     border-radius: var(--radius-pill);
     padding: var(--space-1) var(--space-3);
     font-size: var(--text-xs);
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease,
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* The chips aren't links, so hovering one is a light acknowledgement
+     rather than a call to click: a pink wash and a small lift, only where a
+     pointer can actually hover. Education uses list items too, but not
+     chips, so it's left out. */
+  @media (hover: hover) {
+    .about-lists ul:not(.education-list) li:hover {
+      background: var(--color-accent-wash);
+      border-color: var(--color-highlight);
+      color: var(--color-accent-ink);
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-lists li {
+      transition: none;
+    }
+
+    .about-lists ul:not(.education-list) li:hover {
+      transform: none;
+    }
   }
 
   .education-list li {
