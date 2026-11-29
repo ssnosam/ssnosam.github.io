@@ -40,6 +40,13 @@ import Polaroid from './Polaroid.astro';
         src="/shelby.jpg"
         alt="Shelby Mason bundled up in a winter coat, with a city skyline behind her"
         rotate={-3}
+        class="about-photo"
+      />
+      <Polaroid
+        src="/squeaks.jpg"
+        alt="Squeaks the cat curled up on a fluffy blanket right beside Shelby's open laptop"
+        rotate={7}
+        class="about-cat"
       />
       <StickyNote rotate={5} class="about-note">Hi there, I'm Shelby :)</StickyNote>
     </div>
@@ -154,6 +161,36 @@ import Polaroid from './Polaroid.astro';
     min-height: 9.5rem;
   }
 
+  /* Squeaks is a smaller print tucked behind the main photo's right edge,
+     tilted the other way and set high, clear of the note below. */
+  .about-media :global(.about-photo) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-media :global(.about-cat) {
+    position: absolute;
+    top: -1.5rem;
+    right: -7rem;
+    z-index: 0;
+    width: 9.5rem;
+    padding: 0.6rem 0.6rem 0.4rem;
+  }
+
+  /* As the photo column narrows, both prints shrink so Squeaks still fits
+     beside the main photo without reaching into the copy. */
+  @media (max-width: 1000px) {
+    .about-media :global(.about-photo) {
+      width: 12rem;
+    }
+
+    .about-media :global(.about-cat) {
+      top: -2rem;
+      right: -5rem;
+      width: 8rem;
+    }
+  }
+
   .about-lists {
     width: 100%;
   }
@@ -228,10 +265,21 @@ import Polaroid from './Polaroid.astro';
       grid-row: 3;
     }
 
-    /* the note's overhang runs off a phone screen, so tuck it in closer */
+    /* the right padding holds room for Squeaks, so the pair centres as one;
+       Squeaks then sits flush with that padding rather than past it */
+    .about-media {
+      padding-right: 5rem;
+    }
+
+    .about-media :global(.about-cat) {
+      right: 0;
+    }
+
+    /* the note's overhang runs off a phone screen, so tuck it in closer,
+       just under Squeaks */
     .about-media :global(.about-note) {
-      right: -1rem;
-      bottom: -1.5rem;
+      right: 2.5rem;
+      bottom: -2.5rem;
     }
   }
 </style>
