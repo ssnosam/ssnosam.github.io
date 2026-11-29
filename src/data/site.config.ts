@@ -43,6 +43,7 @@ export const tools = [
   'Notion',
   'Coda',
   'Google Suite',
+  'Good Ole Pen & Paper',
 ];
 
 export const education = [
