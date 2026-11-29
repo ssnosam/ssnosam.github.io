@@ -29,6 +29,7 @@ export const skills = [
   'User Research',
   'Usability Testing',
   'Visual Design',
+  'Branding & Re-branding',
 ];
 
 export const tools = [
