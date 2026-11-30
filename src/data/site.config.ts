@@ -62,6 +62,6 @@ export const personalInterests = [
   { emoji: '🐾', label: 'Animals & Critters' },
   { emoji: '🎨', label: 'Arts, Crafts, and DIY' },
   { emoji: '🚴', label: 'Biking > Driving in NoPo' },
-  { emoji: '🌸', label: 'Skincare' },
+  { emoji: '🌸', label: 'Skincare & Esthetics' },
   { emoji: '🕵️', label: 'True Crime' },
 ];
