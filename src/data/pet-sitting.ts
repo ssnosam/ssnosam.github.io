@@ -162,14 +162,15 @@ export const directPricing: { services: PriceItem[]; addOns: PriceItem[]; servic
       price: '$65',
       unit: 'per night',
     },
+    // new with Crumbtopian; priced before direct booking opens
+    { name: 'Boarding', detail: 'Overnight care for your pet at my home', price: 'TBD' },
+    { name: 'Exotic pet care', detail: 'Any pet besides a cat, dog, or rabbit', price: 'TBD' },
   ],
   addOns: [
     { name: 'Each additional dog', detail: 'In the same home', price: '+$12', unit: 'per visit' },
     { name: 'Each additional cat', detail: 'In the same home', price: '+$7', unit: 'per visit' },
     { name: 'Medication', detail: 'Oral or topical', price: 'Included' },
     { name: 'Injections', detail: 'Insulin and similar, after training', price: '+$10', unit: 'per visit' },
-    { name: 'Holiday visit', detail: 'Major holidays', price: '+$8', unit: 'per visit' },
-    { name: 'Holiday overnight', detail: 'Major holidays', price: '+$10', unit: 'per night' },
     { name: 'Last-minute booking', detail: "Under 24 hours' notice", price: '+$5' },
     { name: 'Travel', detail: 'Vancouver, WA, or beyond my 8-mile radius', price: '+$10', unit: 'per visit' },
     { name: 'Mail, plants, and trash bins', detail: 'Included with overnight stays', price: '+$5', unit: 'per drop-in' },
