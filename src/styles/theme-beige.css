@@ -1,0 +1,32 @@
+/* The pet sitting page wears cool beiges: soft neutrals with a pinkish
+   undertone, from light greige paper to taupe and a dusty mauve. The mauve
+   is too light for text on white, so it carries decoration only
+   (checkmarks, dashed lines); links and button fills use a deeper
+   mauve-taupe. Only color tokens change: type, spacing, and every shared
+   component stay as the rest of the site has them. Applied to <body> via
+   BaseLayout's `theme`. */
+.theme-beige {
+  --color-bg: #f6f2f1; /* pale cool beige */
+  --color-text: #2f2928;
+  --color-text-muted: #6d6361; /* 5.8:1 on white */
+  --color-border: #e8e0de;
+  --color-accent: #765f5d; /* mauve-taupe, 5.9:1 on white */
+  --color-accent-soft: #ad9999; /* dusty mauve */
+  --color-accent-ink: #5b4a48; /* deep taupe */
+  --color-accent-wash: #f2ecea;
+  --color-grid: rgba(118, 95, 93, 0.05);
+  --color-highlight: #e3d7d5; /* pinkish beige */
+  --color-ink: #2f2928;
+
+  /* the same accent and highlight as channels, for the button glow and the
+     marker-pen highlight */
+  --color-accent-rgb: 118, 95, 93;
+  --color-highlight-rgb: 227, 215, 213;
+
+  /* the button gradient starts a step lighter than the accent but still
+     keeps its white label readable (4.6:1 or better) */
+  --color-button-from: #857070;
+
+  /* the swoosh under "$20 credit" */
+  --color-mark: #cfbcb8;
+}
