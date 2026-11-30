@@ -97,3 +97,167 @@ export const bookingSteps = [
     body: 'Confirm the booking on Rover, where payment and messages stay in one place. Then expect plenty of photos.',
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Crumbtopian Pet Care: direct booking, launching 2027.
+//
+// The booking page at /pet-sitting/book stays behind its Coming Soon gate
+// until BOTH of these are set: `bookingOpen` is true (the business side is
+// ready: agreement, insurance, payment) and `formEndpoint` has somewhere to
+// send requests. Until then the form is a locked preview that can't be
+// filled in or submitted.
+export const crumbtopian = {
+  name: 'Crumbtopian Pet Care',
+  launchYear: 2027,
+  bookingOpen: false,
+  formEndpoint: '',
+};
+
+export const directBookingSteps = [
+  {
+    title: 'Send a booking request',
+    body: "Tell me about your pet and the dates and services you need. It's a short form, not a commitment.",
+  },
+  {
+    title: 'Meet and greet',
+    body: 'I come by for a free meet-and-greet at your home to meet your pet and see the space.',
+  },
+  {
+    title: 'I confirm your booking',
+    body: 'I confirm after the meet-and-greet. No booking is final before then.',
+  },
+  {
+    title: 'Sign and lock in',
+    body: 'Sign the service agreement and intake form, then pay to lock in your dates.',
+  },
+];
+
+// The booking request form, from the business plan. It comes before the
+// meet-and-greet; the full intake form follows once a booking is confirmed.
+type BookingField = {
+  label: string;
+  name: string;
+  type: 'text' | 'email' | 'tel' | 'date' | 'textarea' | 'select' | 'radio' | 'checkbox';
+  required?: boolean;
+  hint?: string;
+  options?: string[];
+};
+
+export const bookingForm: { title: string; note?: string; fields: BookingField[] }[] = [
+  {
+    title: 'About you',
+    fields: [
+      { label: 'Full name', name: 'name', type: 'text', required: true },
+      { label: 'Email', name: 'email', type: 'email', required: true },
+      { label: 'Phone', name: 'phone', type: 'tel', required: true },
+      {
+        label: 'Home address, including unit',
+        name: 'address',
+        type: 'text',
+        required: true,
+        hint: "Used to confirm you're within my service area.",
+      },
+      {
+        label: 'Preferred way to be contacted',
+        name: 'contact-method',
+        type: 'radio',
+        options: ['Text', 'Email', 'Call'],
+      },
+    ],
+  },
+  {
+    title: 'Your pet',
+    note: 'One set per pet. You can add more than one.',
+    fields: [
+      { label: 'Name', name: 'pet-name', type: 'text', required: true },
+      { label: 'Species', name: 'pet-species', type: 'select', required: true, options: ['Dog', 'Cat', 'Other'] },
+      { label: 'Breed and age', name: 'pet-breed-age', type: 'text', required: true },
+      { label: 'Weight (dogs)', name: 'pet-weight', type: 'text' },
+      { label: 'Spayed or neutered', name: 'pet-fixed', type: 'radio', options: ['Yes', 'No'] },
+      {
+        label: 'Up to date on vaccinations',
+        name: 'pet-vaccines',
+        type: 'radio',
+        required: true,
+        options: ['Yes', 'No'],
+      },
+      {
+        label: 'Any bite history, fear, or behavior concerns I should know about?',
+        name: 'pet-behavior',
+        type: 'textarea',
+        required: true,
+      },
+      {
+        label: 'Any health issues or medications?',
+        name: 'pet-health',
+        type: 'textarea',
+        hint: 'Medication is included at no extra charge.',
+      },
+    ],
+  },
+  {
+    title: 'What you need',
+    fields: [
+      {
+        label: 'Services',
+        name: 'services',
+        type: 'checkbox',
+        required: true,
+        options: [
+          'Drop-in visit, 30 min',
+          'Drop-in visit, 60 min',
+          'Dog walk, 30 min',
+          'Dog walk, 60 min',
+          'Overnight house sitting',
+        ],
+      },
+      { label: 'Start date', name: 'start-date', type: 'date', required: true },
+      { label: 'End date', name: 'end-date', type: 'date', required: true },
+      { label: 'One-time or recurring?', name: 'frequency', type: 'radio', options: ['One-time', 'Recurring'] },
+      { label: 'If recurring, which days and times?', name: 'recurring', type: 'text' },
+      { label: 'Preferred visit times', name: 'visit-times', type: 'checkbox', options: ['Morning', 'Midday', 'Evening'] },
+      {
+        label: "Anything else you'd like included?",
+        name: 'extras',
+        type: 'checkbox',
+        options: ['Mail', 'Plants', 'Trash bins'],
+      },
+    ],
+  },
+  {
+    title: 'Meet-and-greet',
+    fields: [
+      { label: 'Two or three days and times that work for you', name: 'meet-times', type: 'textarea', required: true },
+      { label: 'Who will be home for the meet-and-greet?', name: 'meet-who', type: 'text' },
+      { label: 'Parking, gate, or building access notes', name: 'meet-access', type: 'textarea' },
+    ],
+  },
+  {
+    title: 'How you found me',
+    fields: [
+      {
+        label: 'How did you hear about Crumbtopian?',
+        name: 'referral',
+        type: 'select',
+        options: ['Referral', 'Flyer', 'Google', 'Social media', 'Rover', 'Other'],
+      },
+    ],
+  },
+  {
+    title: 'Before you send',
+    fields: [
+      {
+        label: "I understand my booking isn't confirmed until after the meet-and-greet.",
+        name: 'ack-confirmation',
+        type: 'checkbox',
+        required: true,
+      },
+      {
+        label: "I've read the pricing menu and the Pet Care Service Agreement.",
+        name: 'ack-agreement',
+        type: 'checkbox',
+        required: true,
+      },
+    ],
+  },
+];

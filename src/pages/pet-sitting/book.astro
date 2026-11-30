@@ -1,0 +1,454 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { site } from '../../data/site.config';
+import { rover, crumbtopian, directBookingSteps, bookingForm } from '../../data/pet-sitting';
+import '../../styles/theme-beige.css';
+
+// Booking opens only once the business is ready AND the form has somewhere
+// to send. Until then the form is a locked preview behind the Coming Soon
+// gate: inert, disabled, with no action, and hidden from screen readers, so
+// nobody can fill it in or send it. (When it opens, the pet section will
+// need an "add another pet" control and the form a spam trap.)
+const isOpen = crumbtopian.bookingOpen && crumbtopian.formEndpoint !== '';
+
+const external = { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<BaseLayout
+  title={`Book ${crumbtopian.name} | ${site.name}`}
+  description={`${crumbtopian.name}, Shelby Mason's pet care business in North Portland, opens for direct booking in ${crumbtopian.launchYear}. Until then, book on Rover.`}
+  theme="theme-beige"
+>
+  <Nav />
+  <main>
+    <section class="book-hero">
+      <div class="container">
+        <a href="/pet-sitting" class="back-link reveal">&larr; Pet sitting</a>
+        <p class="eyebrow reveal" style="--reveal-delay: 0.04s">{crumbtopian.name}</p>
+        <h1 class="reveal" style="--reveal-delay: 0.08s">
+          Book <span class="highlight">directly</span> with me
+        </h1>
+        <p class="lead reveal" style="--reveal-delay: 0.12s">
+          {crumbtopian.name} is my own pet care business, launching in {crumbtopian.launchYear}.
+          Booking directly skips the Rover booking fee and opens up more services, including
+          boarding and exotic pet care.
+        </p>
+      </div>
+    </section>
+
+    <section class="booking-area" aria-label="Booking request">
+      <div class="container booking-stack">
+        {
+          !isOpen && (
+            <div class="gate reveal" style="--reveal-delay: 0.16s">
+              <p class="eyebrow">Coming soon</p>
+              <h2>Direct booking opens in {crumbtopian.launchYear}</h2>
+              <p>
+                I'm still getting {crumbtopian.name} in order, so this form isn't taking requests
+                yet. In the meantime, you can book me on Rover.
+              </p>
+              <div class="actions">
+                <a class="btn" href={rover.profileUrl} {...external}>
+                  Book me on Rover <span aria-hidden="true">&nearr;</span>
+                </a>
+                <a class="btn btn-outline" href="/pet-sitting">
+                  Back to pet sitting
+                </a>
+              </div>
+            </div>
+          )
+        }
+
+        <form
+          class:list={['booking-form', { 'is-preview': !isOpen }]}
+          action={isOpen ? crumbtopian.formEndpoint : undefined}
+          method="POST"
+          inert={!isOpen}
+          aria-hidden={isOpen ? undefined : 'true'}
+        >
+          <fieldset class="form-body" disabled={!isOpen}>
+            {
+              bookingForm.map((section) => (
+                <fieldset class="form-section">
+                  <legend>{section.title}</legend>
+                  {section.note && <p class="section-note">{section.note}</p>}
+
+                  {section.fields.map((field) => {
+                    const id = `field-${field.name}`;
+                    const mark = field.required && (
+                      <span class="req" aria-hidden="true">
+                        *
+                      </span>
+                    );
+
+                    // a set of choices: radios, or checkboxes with options
+                    if (field.options && (field.type === 'radio' || field.type === 'checkbox')) {
+                      return (
+                        <fieldset class="field choice-group">
+                          <legend class="field-label">
+                            {field.label}
+                            {mark}
+                          </legend>
+                          <div class="choices">
+                            {field.options.map((option) => (
+                              <label class="choice">
+                                <input
+                                  type={field.type}
+                                  name={field.name}
+                                  value={option}
+                                  required={field.type === 'radio' && field.required}
+                                />
+                                {option}
+                              </label>
+                            ))}
+                          </div>
+                          {field.hint && <p class="hint">{field.hint}</p>}
+                        </fieldset>
+                      );
+                    }
+
+                    // a single checkbox, like the acknowledgments
+                    if (field.type === 'checkbox') {
+                      return (
+                        <label class="field choice ack">
+                          <input type="checkbox" name={field.name} required={field.required} />
+                          <span>
+                            {field.label}
+                            {mark}
+                          </span>
+                        </label>
+                      );
+                    }
+
+                    return (
+                      <div class="field">
+                        <label class="field-label" for={id}>
+                          {field.label}
+                          {mark}
+                        </label>
+                        {field.type === 'textarea' ? (
+                          <textarea id={id} name={field.name} rows="3" required={field.required} />
+                        ) : field.type === 'select' ? (
+                          <select id={id} name={field.name} required={field.required}>
+                            <option value="">Choose one</option>
+                            {(field.options ?? []).map((option) => (
+                              <option>{option}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input id={id} type={field.type} name={field.name} required={field.required} />
+                        )}
+                        {field.hint && <p class="hint">{field.hint}</p>}
+                      </div>
+                    );
+                  })}
+                </fieldset>
+              ))
+            }
+
+            <button type="submit" class="btn">Send booking request</button>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <h2 class="reveal">
+          How direct booking will work
+          <span class="heading-emoji" aria-hidden="true">🐾</span>
+        </h2>
+        <ol class="steps">
+          {
+            directBookingSteps.map((step, i) => (
+              <li class="step reveal" style={`--reveal-delay: ${0.08 + i * 0.08}s`}>
+                <span class="step-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  /* ---------- intro ---------- */
+
+  .book-hero {
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-5);
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .book-hero .eyebrow {
+    margin-bottom: var(--space-3);
+    color: var(--color-accent);
+  }
+
+  h1 {
+    margin-bottom: var(--space-4);
+  }
+
+  .lead {
+    max-width: var(--measure);
+    font-size: var(--text-lg);
+  }
+
+  /* ---------- gate over the form preview ---------- */
+
+  /* The gate card and the form share one grid cell, so the card sits over
+     the blurred preview without being taken out of the flow. It sticks as
+     the preview scrolls past beneath it. */
+  .booking-area {
+    padding-top: var(--space-4);
+  }
+
+  .booking-stack {
+    display: grid;
+    justify-items: center;
+  }
+
+  .booking-stack > * {
+    grid-area: 1 / 1;
+  }
+
+  .gate {
+    position: sticky;
+    top: 6rem;
+    z-index: 2;
+    align-self: start;
+    width: min(100%, 32rem);
+    margin-top: var(--space-6);
+    padding: var(--space-6) var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: 0 18px 44px rgba(47, 41, 40, 0.12);
+    text-align: center;
+  }
+
+  .gate .eyebrow {
+    margin-bottom: var(--space-2);
+    color: var(--color-accent);
+  }
+
+  .gate h2 {
+    margin-bottom: var(--space-3);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  /* Behind the gate the form is a soft, fading glimpse of what's coming:
+     blurred, untouchable, and cut off before it gets long. */
+  .is-preview {
+    max-height: 48rem;
+    overflow: hidden;
+    filter: blur(2.5px);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  }
+
+  /* ---------- the form ---------- */
+
+  .booking-form {
+    width: min(100%, 44rem);
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+
+  .form-section {
+    margin-bottom: var(--space-5);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .form-section > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+  }
+
+  .section-note {
+    clear: both;
+    font-size: var(--text-sm);
+  }
+
+  .field {
+    clear: both;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-3);
+  }
+
+  .field-label {
+    padding: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .req {
+    margin-left: 0.2em;
+    color: var(--color-accent);
+  }
+
+  input:not([type='radio'], [type='checkbox']),
+  textarea,
+  select {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-1);
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .choice input {
+    accent-color: var(--color-accent);
+  }
+
+  .ack {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .ack input {
+    margin-top: 0.35em;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+
+  /* ---------- how it will work ---------- */
+
+  .steps {
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
+  }
+
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: var(--space-3);
+    border-radius: 50%;
+    background: var(--color-accent-wash);
+    border: 1px solid var(--color-highlight);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.35rem;
+    color: var(--color-accent);
+  }
+
+  .step h3 {
+    margin-bottom: var(--space-2);
+  }
+
+  .step p {
+    font-size: var(--text-sm);
+  }
+
+  /* ---------- responsive ---------- */
+
+  @media (max-width: 960px) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    /* the nav stops sticking here, so the gate can sit closer to the top */
+    .gate {
+      top: var(--space-4);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .book-hero {
+      padding-top: var(--space-6);
+    }
+
+    .gate {
+      margin-top: var(--space-4);
+      padding: var(--space-5) var(--space-4);
+    }
+
+    .actions .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .form-section {
+      padding: var(--space-4);
+    }
+
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
