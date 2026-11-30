@@ -216,7 +216,7 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
     note: 'One set per pet. You can add more than one.',
     fields: [
       { label: 'Name', name: 'pet-name', type: 'text', required: true },
-      { label: 'Species', name: 'pet-species', type: 'select', required: true, options: ['Dog', 'Cat', 'Other'] },
+      { label: 'Species', name: 'pet-species', type: 'select', required: true, options: ['Dog', 'Cat', 'Rabbit', 'Other'] },
       { label: 'Breed and age', name: 'pet-breed-age', type: 'text', required: true },
       { label: 'Weight (dogs)', name: 'pet-weight', type: 'text' },
       { label: 'Spayed or neutered', name: 'pet-fixed', type: 'radio', options: ['Yes', 'No'] },
@@ -255,6 +255,8 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
           'Dog walk, 30 min',
           'Dog walk, 60 min',
           'Overnight house sitting',
+          'Boarding',
+          'Exotic pet care',
         ],
       },
       { label: 'Start date', name: 'start-date', type: 'date', required: true },
