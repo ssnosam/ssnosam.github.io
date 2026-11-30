@@ -1,7 +1,8 @@
 // Everything the /pet-sitting page says about Shelby's Rover side business
 // lives here, so a new review count or a changed service is a one-line edit.
-// Rates are deliberately left out: Rover's profile is the one place they're
-// kept current, and the page sends people there for them.
+// Rover rates are deliberately left out: Rover's profile is the one place
+// they're kept current, and the page sends people there for them. The
+// direct-booking rates for Crumbtopian Pet Care are further down.
 
 export const rover = {
   profileUrl: 'https://www.rover.com/sit/shelbm77198',
@@ -131,6 +132,50 @@ export const directBookingSteps = [
     body: 'Sign the service agreement and intake form, then pay to lock in your dates.',
   },
 ];
+
+// Direct-booking rates, from the business plan's pricing menu. These apply
+// only to bookings made with Crumbtopian directly; Rover bookings use the
+// rates on the Rover profile.
+type PriceItem = { name: string; detail?: string; price: string; unit?: string };
+
+export const directPricing: { services: PriceItem[]; addOns: PriceItem[]; serviceArea: string } = {
+  services: [
+    {
+      name: 'Drop-in visit, 30 min',
+      detail: 'Feeding, fresh water, a potty break or litter scoop, play and cuddles, medication if needed, and a photo update',
+      price: '$25',
+    },
+    {
+      name: 'Drop-in visit, 60 min',
+      detail: 'Everything in a 30-minute visit, plus extra play, enrichment, or grooming time',
+      price: '$38',
+    },
+    {
+      name: 'Dog walk, 30 min',
+      detail: 'A leashed neighborhood walk, water, a paw wipe, and a photo update',
+      price: '$25',
+    },
+    { name: 'Dog walk, 60 min', detail: 'A longer walk, or a walk plus play and feeding', price: '$38' },
+    {
+      name: 'Overnight house sitting',
+      detail: 'Evening and morning care and an overnight stay in your home, 12 hours minimum',
+      price: '$65',
+      unit: 'per night',
+    },
+  ],
+  addOns: [
+    { name: 'Each additional dog', detail: 'In the same home', price: '+$12', unit: 'per visit' },
+    { name: 'Each additional cat', detail: 'In the same home', price: '+$7', unit: 'per visit' },
+    { name: 'Medication', detail: 'Oral or topical', price: 'Included' },
+    { name: 'Injections', detail: 'Insulin and similar, after training', price: '+$10', unit: 'per visit' },
+    { name: 'Holiday visit', detail: 'Major holidays', price: '+$8', unit: 'per visit' },
+    { name: 'Holiday overnight', detail: 'Major holidays', price: '+$10', unit: 'per night' },
+    { name: 'Last-minute booking', detail: "Under 24 hours' notice", price: '+$5' },
+    { name: 'Travel', detail: 'Vancouver, WA, or beyond my 8-mile radius', price: '+$10', unit: 'per visit' },
+    { name: 'Mail, plants, and trash bins', detail: 'Included with overnight stays', price: '+$5', unit: 'per drop-in' },
+  ],
+  serviceArea: 'I serve an 8-mile radius around <strong>North Portland</strong>, including Vancouver, WA.',
+};
 
 // The booking request form, from the business plan. It comes before the
 // meet-and-greet; the full intake form follows once a booking is confirmed.
