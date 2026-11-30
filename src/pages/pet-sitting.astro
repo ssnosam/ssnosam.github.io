@@ -41,7 +41,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
           </p>
           <p class="reveal" style="--reveal-delay: 0.16s">
             I take bookings through Rover, so messages, payment, and reviews all stay in one place.
-            I am currently working on launching <a href="/pet-sitting/book">Crumbtopian Pet Care</a> in 2027, so you'll be able to book
+            I am currently working on launching <span aria-hidden="true">🏰</span> <a href="/pet-sitting/book" class="crumbtopian-link">Crumbtopian Pet Care</a> in 2027, so you'll be able to book
             more services, including boarding and exotic pet care, with me directly soon!
           </p>
 
@@ -387,6 +387,11 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     width: 22rem;
     margin-top: 6rem;
     margin-left: -1.25rem;
+  }
+
+  /* bold, so the business name reads as a link and not just a name */
+  .crumbtopian-link {
+    font-weight: 600;
   }
 
   /* ---------- services ---------- */
