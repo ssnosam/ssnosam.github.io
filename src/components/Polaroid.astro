@@ -5,13 +5,16 @@ interface Props {
   caption?: string;
   /** degrees of tilt; small numbers look most natural */
   rotate?: number;
+  /** the photo's shape as a CSS aspect-ratio; portrait 4 / 5 unless a wide
+      shot would lose its subject to the crop */
+  ratio?: string;
   class?: string;
 }
 
-const { src, alt, caption, rotate = -3, class: className = '' } = Astro.props;
+const { src, alt, caption, rotate = -3, ratio = '4 / 5', class: className = '' } = Astro.props;
 ---
 
-<figure class={`polaroid ${className}`} style={`--rotate: ${rotate}deg`}>
+<figure class={`polaroid ${className}`} style={`--rotate: ${rotate}deg; --ratio: ${ratio}`}>
   <img src={src} alt={alt} loading="lazy" decoding="async" />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
@@ -35,7 +38,7 @@ const { src, alt, caption, rotate = -3, class: className = '' } = Astro.props;
   .polaroid img {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: var(--ratio, 4 / 5);
     object-fit: cover;
     /* bias the crop upward so a face near the top of the frame survives it */
     object-position: center 22%;

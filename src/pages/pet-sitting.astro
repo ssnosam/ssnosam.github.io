@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Polaroid from '../components/Polaroid.astro';
 import { site } from '../data/site.config';
 import { rover, services, pets, extras, goodToKnow, bookingSteps } from '../data/pet-sitting';
 import '../styles/theme-rover.css';
@@ -36,8 +37,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
           <p class="lead reveal" style="--reveal-delay: 0.12s">
             When I'm not on a computer, I love to spend time with animals (dogs, cats, rabbits, and
             other small pets!) in the {rover.serviceArea} and Vancouver area. Animals have long been
-            part of my life outside work and help me to connect with the world positively (aka touch
-            some grass).
+            part of my life outside work and help me to connect with the community.
           </p>
           <p class="reveal" style="--reveal-delay: 0.16s">
             I take bookings through Rover, so messages, payment, and reviews all stay in one place.
@@ -76,6 +76,22 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
             </a>
           </aside>
         </div>
+      </div>
+
+      <div class="container collage reveal" style="--reveal-delay: 0.22s">
+        <Polaroid
+          src="/pet-sitting/cat-and-bunny.jpg"
+          alt="A Siamese cat and a black-and-white rabbit sitting face to face on a bed by a sunny window"
+          rotate={-4}
+          class="collage-tall"
+        />
+        <Polaroid
+          src="/pet-sitting/dog-walk.jpg"
+          alt="Walking two dogs on leash, a curly-haired doodle and a tan pup, along a rain-wet path"
+          rotate={3}
+          ratio="4 / 3"
+          class="collage-wide"
+        />
       </div>
     </section>
 
@@ -345,6 +361,30 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     text-decoration-thickness: 0.3em;
     text-underline-offset: 0.06em;
     text-decoration-skip-ink: none;
+  }
+
+  /* Snapshots from real life with animals, pinned up like the homepage
+     collage: a portrait print with a wider one just catching its frame,
+     each at its own tilt. The walk stays landscape so both dogs fit. */
+  .collage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin-top: var(--space-7);
+  }
+
+  .collage :global(.collage-tall) {
+    position: relative;
+    z-index: 1;
+    width: 15rem;
+  }
+
+  .collage :global(.collage-wide) {
+    position: relative;
+    z-index: 2;
+    width: 22rem;
+    margin-top: 6rem;
+    margin-left: -1.25rem;
   }
 
   /* ---------- services ---------- */
@@ -698,6 +738,25 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
        the same phone only gets in the way */
     .qr {
       display: none;
+    }
+
+    /* side by side won't fit a phone, so the prints stack and overlap,
+       nudged apart so each still reads as its own photo */
+    .collage {
+      flex-direction: column;
+      align-items: center;
+      margin-top: var(--space-6);
+    }
+
+    .collage :global(.collage-tall) {
+      width: 12rem;
+      margin-right: 4rem;
+    }
+
+    .collage :global(.collage-wide) {
+      width: 16rem;
+      margin-top: -2rem;
+      margin-left: 3rem;
     }
   }
 </style>
