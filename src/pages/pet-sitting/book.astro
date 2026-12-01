@@ -7,25 +7,28 @@ import {
   rover,
   crumbtopian,
   credentials,
+  directBookingOpen,
   directBookingSteps,
   directPricing,
   bookingForm,
 } from '../../data/pet-sitting';
 import '../../styles/theme-beige.css';
 
-// Booking opens only once the business is ready AND the form has somewhere
-// to send. Until then the form is a locked preview behind the Coming Soon
-// gate: inert, disabled, with no action, and hidden from screen readers, so
-// nobody can fill it in or send it. (When it opens, the pet section will
-// need an "add another pet" control and the form a spam trap.)
-const isOpen = crumbtopian.bookingOpen && crumbtopian.formEndpoint !== '';
+// Booking opens only once it's switched on AND the form has somewhere to
+// send. Until then the form is a locked preview behind the Coming Soon gate:
+// inert, disabled, with no action, and hidden from screen readers, so nobody
+// can fill it in or send it. Once open, the script at the bottom adds extra
+// pets, keeps dates in range, and sends the request without leaving the page.
+const isOpen = directBookingOpen;
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
 <BaseLayout
   title={`Book ${crumbtopian.name} | ${site.name}`}
-  description={`${crumbtopian.name}, Shelby Mason's pet care business in North Portland, opens for direct booking in ${crumbtopian.launchYear}. Until then, book on Rover.`}
+  description={isOpen
+    ? `Book ${crumbtopian.name}, Shelby Mason's pet care business in North Portland, directly: drop-in visits, dog walks, and overnight house sitting from ${crumbtopian.availableFromLabel}.`
+    : `${crumbtopian.name}, Shelby Mason's pet care business in North Portland, opens for direct booking in ${crumbtopian.launchYear}. Until then, book on Rover.`}
   theme="theme-beige"
 >
   <Nav />
@@ -33,15 +36,29 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     <section class="book-hero">
       <div class="container">
         <a href="/pet-sitting" class="back-link reveal">&larr; Pet sitting</a>
-        <p class="eyebrow reveal" style="--reveal-delay: 0.04s">{crumbtopian.name}</p>
+        <p class="eyebrow reveal" style="--reveal-delay: 0.04s">
+          <span aria-hidden="true">🏰</span>{' '}{crumbtopian.name}
+        </p>
         <h1 class="reveal" style="--reveal-delay: 0.08s">
           Book <span class="highlight">directly</span> with me
         </h1>
-        <p class="lead reveal" style="--reveal-delay: 0.12s">
-          {crumbtopian.name} is my own pet care business, launching in {crumbtopian.launchYear}.
-          Booking directly skips the Rover booking fee, and in {crumbtopian.boardingYear} it opens up
-          boarding at my home for small dogs, rabbits, and other small pets.
-        </p>
+        {
+          isOpen ? (
+            <p class="lead reveal" style="--reveal-delay: 0.12s">
+              {crumbtopian.name} is my own pet care business. Direct booking is open for drop-in
+              visits, dog walks, and overnight house sitting, starting in{' '}
+              {crumbtopian.availableFromLabel}. Booking directly skips the Rover booking fee, and in{' '}
+              {crumbtopian.boardingYear} it opens up boarding at my home for small dogs, rabbits, and
+              other small pets.
+            </p>
+          ) : (
+            <p class="lead reveal" style="--reveal-delay: 0.12s">
+              {crumbtopian.name} is my own pet care business, launching in {crumbtopian.launchYear}.
+              Booking directly skips the Rover booking fee, and in {crumbtopian.boardingYear} it opens
+              up boarding at my home for small dogs, rabbits, and other small pets.
+            </p>
+          )
+        }
         <ul class="credentials reveal" style="--reveal-delay: 0.14s" aria-label="Credentials">
           {
             credentials.map((credential) => (
@@ -84,16 +101,36 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
         }
 
         <form
+          id="request"
           class:list={['booking-form', { 'is-preview': !isOpen }]}
           action={isOpen ? crumbtopian.formEndpoint : undefined}
           method="POST"
           inert={!isOpen}
           aria-hidden={isOpen ? undefined : 'true'}
+          data-open={isOpen ? '' : undefined}
         >
+          {
+            isOpen && (
+              <>
+                <p class="form-intro">
+                  Fields marked <span class="req">*</span> are required. I'll reply within 24 hours.
+                </p>
+                <input type="hidden" name="_subject" value={`New booking request for ${crumbtopian.name}`} />
+                {/* a spam trap: people never see this field, so anything typed in it came from a bot */}
+                <div class="trap" aria-hidden="true">
+                  <label>
+                    Leave this empty
+                    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+                  </label>
+                </div>
+              </>
+            )
+          }
           <fieldset class="form-body" disabled={!isOpen}>
             {
               bookingForm.map((section) => (
-                <fieldset class="form-section">
+                <>
+                <fieldset class="form-section" data-pet={section.repeatable ? '' : undefined}>
                   <legend>{section.title}</legend>
                   {section.note && <p class="section-note">{section.note}</p>}
 
@@ -160,19 +197,65 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
                             ))}
                           </select>
                         ) : (
-                          <input id={id} type={field.type} name={field.name} required={field.required} />
+                          <input
+                            id={id}
+                            type={field.type}
+                            name={field.name}
+                            required={field.required}
+                            min={field.min}
+                          />
                         )}
                         {field.hint && <p class="hint">{field.hint}</p>}
                       </div>
                     );
                   })}
                 </fieldset>
+                {section.repeatable && isOpen && (
+                  <div class="add-pet">
+                    <button type="button" class="btn btn-outline" data-add-pet>
+                      + Add another pet
+                    </button>
+                  </div>
+                )}
+                </>
               ))
             }
 
-            <button type="submit" class="btn">Send booking request</button>
+            <div class="form-submit">
+              <button type="submit" class="btn">Send booking request</button>
+              {isOpen && <p class="form-privacy">I only use your details to plan your pet's care.</p>}
+              {
+                isOpen && (
+                  <p class="form-status" data-status role="alert" hidden>
+                    Something went wrong, and your request didn't send. Please try again, or message
+                    me on{' '}
+                    <a href={rover.profileUrl} {...external}>
+                      Rover
+                    </a>
+                    .
+                  </p>
+                )
+              }
+            </div>
           </fieldset>
         </form>
+
+        {
+          isOpen && (
+            <div class="thanks" data-thanks tabindex="-1" hidden>
+              <p class="eyebrow">Request sent</p>
+              <h2>
+                Thank you! <span aria-hidden="true">🐾</span>
+              </h2>
+              <p>{crumbtopian.thanks}</p>
+              <div class="actions">
+                <a class="btn btn-outline" href="/pet-sitting">
+                  Back to pet sitting
+                </a>
+              </div>
+            </div>
+          )
+        }
       </div>
     </section>
 
@@ -184,7 +267,11 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
             <span class="heading-emoji" aria-hidden="true">🏷️</span>
           </h2>
           <p class="reveal" style="--reveal-delay: 0.08s">
-            Rates for booking directly once {crumbtopian.name} opens in {crumbtopian.launchYear}.
+            {
+              isOpen
+                ? `Rates for booking directly with ${crumbtopian.name}.`
+                : `Rates for booking directly once ${crumbtopian.name} opens in ${crumbtopian.launchYear}.`
+            }{' '}
             Rover bookings follow the rates on my{' '}
             <a href={rover.profileUrl} {...external}>Rover profile</a>.
           </p>
@@ -267,7 +354,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     <section id="how-it-works">
       <div class="container">
         <h2 class="reveal">
-          How direct booking will work
+          {isOpen ? 'How direct booking works' : 'How direct booking will work'}
           <span class="heading-emoji" aria-hidden="true">🐾</span>
         </h2>
         <ol class="steps">
@@ -288,6 +375,163 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
   </main>
   <Footer />
 </BaseLayout>
+
+<script>
+  // Only the open form gets this behavior; the locked preview has no
+  // data-open, so nothing here runs while booking is closed.
+  const form = document.querySelector<HTMLFormElement>('form.booking-form[data-open]');
+  if (form) setUpBooking(form);
+
+  function setUpBooking(form: HTMLFormElement) {
+    keepDatesInRange(form);
+    requireWeightForDogs(form);
+    requireAService(form);
+    addPets(form);
+    sendWithoutLeaving(form);
+  }
+
+  // Bookings start no earlier than the opening date and need a day's notice,
+  // and the end date can't come before the start date.
+  function keepDatesInRange(form: HTMLFormElement) {
+    const start = form.querySelector<HTMLInputElement>('#field-start-date');
+    const end = form.querySelector<HTMLInputElement>('#field-end-date');
+    if (!start || !end) return;
+
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const tomorrowIso = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+    // ISO dates compare correctly as strings
+    const earliest = start.min > tomorrowIso ? start.min : tomorrowIso;
+    start.min = earliest;
+    end.min = earliest;
+
+    start.addEventListener('change', () => {
+      end.min = start.value || earliest;
+      if (end.value && start.value && end.value < start.value) end.value = '';
+    });
+  }
+
+  // The kit asks for a weight for dogs only.
+  function requireWeightForDogs(form: HTMLFormElement) {
+    form.addEventListener('change', (event) => {
+      const select = event.target;
+      if (!(select instanceof HTMLSelectElement) || !select.name.startsWith('pet-species')) return;
+      const weight = select
+        .closest('[data-pet]')
+        ?.querySelector<HTMLInputElement>('input[name^="pet-weight"]');
+      if (weight) weight.required = select.value === 'Dog';
+    });
+  }
+
+  // A checkbox group has no built-in "pick at least one", so the first
+  // service box carries the message until one is ticked.
+  function requireAService(form: HTMLFormElement) {
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]')];
+    if (!boxes.length) return;
+    const check = () =>
+      boxes[0].setCustomValidity(boxes.some((box) => box.checked) ? '' : 'Choose at least one service.');
+    boxes.forEach((box) => box.addEventListener('change', check));
+    check();
+  }
+
+  // "Add another pet" copies the first pet's questions, blank, with numbered
+  // names (pet-name-2, pet-species-2, …) so each pet arrives separately.
+  function addPets(form: HTMLFormElement) {
+    const template = form.querySelector<HTMLFieldSetElement>('[data-pet]');
+    const button = form.querySelector<HTMLButtonElement>('[data-add-pet]');
+    if (!template || !button) return;
+    let count = 1;
+
+    button.addEventListener('click', () => {
+      count += 1;
+      const n = count;
+      const pet = template.cloneNode(true) as HTMLFieldSetElement;
+
+      pet.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+        'input, select, textarea',
+      ).forEach((field) => {
+        field.name = `${field.name}-${n}`;
+        if (field.id) field.id = `${field.id}-${n}`;
+        if (field instanceof HTMLInputElement && (field.type === 'radio' || field.type === 'checkbox')) {
+          field.checked = false;
+        } else {
+          field.value = '';
+        }
+        if (field.name.startsWith('pet-weight')) field.required = false;
+      });
+      pet.querySelectorAll('label[for]').forEach((label) => {
+        label.setAttribute('for', `${label.getAttribute('for')}-${n}`);
+      });
+      pet.querySelector('.section-note')?.remove();
+
+      const legend = pet.querySelector(':scope > legend');
+      if (legend) {
+        legend.textContent = `Pet ${n}`;
+        legend.classList.add('pet-legend');
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'pet-remove';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove pet ${n}`);
+        remove.addEventListener('click', () => {
+          pet.remove();
+          button.focus();
+        });
+        legend.append(remove);
+      }
+
+      button.parentElement?.before(pet);
+      pet.querySelector<HTMLInputElement>('input')?.focus();
+    });
+  }
+
+  // Sends the request in the background and swaps the form for a thank-you
+  // note. Without JavaScript the form still posts, to the form service's own
+  // confirmation page.
+  function sendWithoutLeaving(form: HTMLFormElement) {
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    const thanks = document.querySelector<HTMLElement>('[data-thanks]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const trap = form.querySelector<HTMLInputElement>('input[name="_gotcha"]');
+
+    const showThanks = () => {
+      form.hidden = true;
+      if (thanks) {
+        thanks.hidden = false;
+        thanks.scrollIntoView({ block: 'center' });
+        thanks.focus({ preventScroll: true });
+      }
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      // a bot filled the trap: act as if it worked, but send nothing
+      if (trap?.value) return showThanks();
+
+      if (status) status.hidden = true;
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
+      }
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`Form service answered ${response.status}`);
+        showThanks();
+      } catch {
+        if (status) status.hidden = false;
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = 'Send booking request';
+        }
+      }
+    });
+  }
+</script>
 
 <style>
   /* ---------- intro ---------- */
@@ -522,6 +766,96 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
   .hint {
     margin: 0;
     font-size: var(--text-xs);
+  }
+
+  /* ---------- the open form ---------- */
+
+  .form-intro {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  /* off-screen rather than display: none, so bots still fill it in */
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .add-pet {
+    margin: calc(var(--space-2) * -1) 0 var(--space-5);
+  }
+
+  /* added pets get a remove button beside their heading; the button is
+     created by the script, so it needs :global to pick up these styles */
+  .form-section > legend.pet-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .form-section :global(.pet-remove) {
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    color: var(--color-accent-ink);
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  .form-section :global(.pet-remove):hover {
+    background: var(--color-accent-wash);
+  }
+
+  .form-submit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .form-privacy {
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+
+  .form-status {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    background: var(--color-accent-wash);
+    border: 1px solid var(--color-highlight);
+    border-radius: var(--radius-md);
+  }
+
+  .thanks {
+    align-self: start;
+    width: min(100%, 32rem);
+    padding: var(--space-6) var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: 0 18px 44px rgba(47, 41, 40, 0.12);
+    text-align: center;
+  }
+
+  .thanks:focus {
+    outline: none;
+  }
+
+  .thanks .eyebrow {
+    margin-bottom: var(--space-2);
+    color: var(--color-accent);
+  }
+
+  .thanks h2 {
+    margin-bottom: var(--space-3);
   }
 
   /* ---------- pricing menu ---------- */

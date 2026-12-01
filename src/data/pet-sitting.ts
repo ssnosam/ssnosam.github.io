@@ -100,21 +100,34 @@ export const bookingSteps = [
 ];
 
 // ---------------------------------------------------------------------------
-// Crumbtopian Pet Care: direct booking, launching 2027.
+// Crumbtopian Pet Care: direct booking for the 2027 services.
 //
-// The booking page at /pet-sitting/book stays behind its Coming Soon gate
-// until BOTH of these are set: `bookingOpen` is true (the business side is
-// ready: agreement, insurance, payment) and `formEndpoint` has somewhere to
-// send requests. Until then the form is a locked preview that can't be
-// filled in or submitted.
+// The booking page at /pet-sitting/book takes requests only once BOTH of
+// these are set: `bookingOpen` is true and `formEndpoint` has somewhere to
+// send them (a form service's POST URL, such as https://formspree.io/f/…).
+// Until then the form stays a locked preview behind the Coming Soon gate.
 export const crumbtopian = {
   name: 'Crumbtopian Pet Care',
   launchYear: 2027,
-  // boarding at my home comes a year after launch
-  boardingYear: 2028,
-  bookingOpen: false,
+  bookingOpen: true,
   formEndpoint: '',
+  // the earliest date a direct booking can start
+  availableFrom: '2027-01-01',
+  availableFromLabel: 'January 2027',
+  // Boarding at my home comes later. Until `boardingOpen` is true, the
+  // booking form leaves out the boarding option and its questions.
+  boardingYear: 2028,
+  boardingOpen: false,
+  // shown in place of the form once a request is sent
+  thanks:
+    "Thanks for reaching out to Crumbtopian Pet Care! I'll reply within 24 hours to confirm your meet-and-greet. After we meet, I'll send the service agreement and intake form to finalize your booking.",
 };
+
+// Both pages ask this, so the pet care page never says booking is open
+// while the booking page is still gated.
+export const directBookingOpen = crumbtopian.bookingOpen && crumbtopian.formEndpoint !== '';
+
+const { boardingOpen } = crumbtopian;
 
 // What backs the business, from the paperwork. The liability policy runs
 // Jan 1, 2027 to Jan 1, 2028 and renews each January; the Red Cross
@@ -249,9 +262,12 @@ type BookingField = {
   required?: boolean;
   hint?: string;
   options?: string[];
+  // earliest date, for date fields
+  min?: string;
 };
 
-export const bookingForm: { title: string; note?: string; fields: BookingField[] }[] = [
+// `repeatable` sections get an "Add another pet" button when booking is open
+export const bookingForm: { title: string; note?: string; repeatable?: boolean; fields: BookingField[] }[] = [
   {
     title: 'About you',
     fields: [
@@ -275,7 +291,8 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
   },
   {
     title: 'Your pet',
-    note: 'One set per pet. You can add more than one.',
+    note: 'Have more than one pet? Add each one below.',
+    repeatable: true,
     fields: [
       { label: 'Name', name: 'pet-name', type: 'text', required: true },
       {
@@ -306,7 +323,11 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
         type: 'radio',
         required: true,
         options: ['Yes', 'No'],
-        hint: 'For boarding, dogs need current vaccines, rabbits need a current RHDV2 vaccine, and small mammals need a recent health note from a vet.',
+        ...(boardingOpen
+          ? {
+              hint: 'For boarding, dogs need current vaccines, rabbits need a current RHDV2 vaccine, and small mammals need a recent health note from a vet.',
+            }
+          : {}),
       },
       {
         label: 'Any bite history, fear, or behavior concerns I should know about?',
@@ -336,13 +357,24 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
           'Dog walk, 30 min',
           'Dog walk, 60 min',
           'Overnight house sitting',
-          `Boarding at my home (from ${crumbtopian.boardingYear})`,
+          ...(boardingOpen ? ['Boarding at my home'] : []),
         ],
-        hint: 'Boarding is for small dogs under 40 lb, rabbits, guinea pigs, chinchillas, hamsters, mice, rats, and other small rodents.',
+        hint: boardingOpen
+          ? 'Boarding is for small dogs under 40 lb, rabbits, guinea pigs, chinchillas, hamsters, mice, rats, and other small rodents.'
+          : `Boarding at my home opens in ${crumbtopian.boardingYear}.`,
       },
-      { label: 'Start date', name: 'start-date', type: 'date', required: true },
-      { label: 'End date', name: 'end-date', type: 'date', required: true },
-      { label: 'For boarding, drop-off and pick-up times', name: 'boarding-times', type: 'text' },
+      {
+        label: 'Start date',
+        name: 'start-date',
+        type: 'date',
+        required: true,
+        min: crumbtopian.availableFrom,
+        hint: `Bookings start from ${crumbtopian.availableFromLabel}, with at least 24 hours' notice.`,
+      },
+      { label: 'End date', name: 'end-date', type: 'date', required: true, min: crumbtopian.availableFrom },
+      ...(boardingOpen
+        ? [{ label: 'For boarding, drop-off and pick-up times', name: 'boarding-times', type: 'text' } as BookingField]
+        : []),
       { label: 'One-time or recurring?', name: 'frequency', type: 'radio', options: ['One-time', 'Recurring'] },
       { label: 'If recurring, which days and times?', name: 'recurring', type: 'text' },
       { label: 'Preferred visit times', name: 'visit-times', type: 'checkbox', options: ['Morning', 'Midday', 'Evening'] },
@@ -352,13 +384,17 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
         type: 'checkbox',
         options: ['Mail', 'Plants', 'Trash bins'],
       },
-      {
-        label: 'For boarding, will you provide the cage or enclosure, food, and bedding?',
-        name: 'boarding-supplies',
-        type: 'radio',
-        options: ['Yes', 'No'],
-        hint: 'Required for rabbits, guinea pigs, chinchillas, and small rodents.',
-      },
+      ...(boardingOpen
+        ? [
+            {
+              label: 'For boarding, will you provide the cage or enclosure, food, and bedding?',
+              name: 'boarding-supplies',
+              type: 'radio',
+              options: ['Yes', 'No'],
+              hint: 'Required for rabbits, guinea pigs, chinchillas, and small rodents.',
+            } as BookingField,
+          ]
+        : []),
     ],
   },
   {
@@ -391,7 +427,8 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
         required: true,
       },
       {
-        label: "I've read the pricing menu and the Pet Care Service Agreement.",
+        // the agreement comes after the meet-and-greet, so nobody can have read it yet
+        label: "I've read the pricing menu, and I'll sign the Pet Care Service Agreement before my booking is final.",
         name: 'ack-agreement',
         type: 'checkbox',
         required: true,

@@ -4,7 +4,16 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Polaroid from '../components/Polaroid.astro';
 import { site } from '../data/site.config';
-import { rover, services, pets, extras, goodToKnow, bookingSteps } from '../data/pet-sitting';
+import {
+  rover,
+  services,
+  pets,
+  extras,
+  goodToKnow,
+  bookingSteps,
+  crumbtopian,
+  directBookingOpen,
+} from '../data/pet-sitting';
 import '../styles/theme-beige.css';
 
 // The hero card mirrors the sitter card on Rover's own flyer, so the details
@@ -42,9 +51,18 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
             part of my life outside work and help me to connect with the community.
           </p>
           <p class="reveal" style="--reveal-delay: 0.16s">
-            I take bookings through Rover, so messages, payment, and reviews all stay in one place.
-            I am currently working on launching <span aria-hidden="true">🏰</span> <a href="/pet-sitting/book" class="crumbtopian-link">Crumbtopian Pet Care</a> in 2027, so you'll be able to book
-            more services with me directly soon, with boarding for small dogs, rabbits, and other small pets coming in 2028!
+            I take bookings through Rover, so messages, payment, and reviews all stay in one place.{' '}
+            {
+              directBookingOpen ? (
+                <Fragment>
+                  You can now also book directly with my own business, <span aria-hidden="true">🏰</span> <a href="/pet-sitting/book" class="crumbtopian-link">{crumbtopian.name}</a>, for drop-in visits, dog walks, and overnight house sitting starting in {crumbtopian.availableFromLabel}, with boarding for small dogs, rabbits, and other small pets coming in {crumbtopian.boardingYear}!
+                </Fragment>
+              ) : (
+                <Fragment>
+                  I am currently working on launching <span aria-hidden="true">🏰</span> <a href="/pet-sitting/book" class="crumbtopian-link">{crumbtopian.name}</a> in {crumbtopian.launchYear}, so you'll be able to book more services with me directly soon, with boarding for small dogs, rabbits, and other small pets coming in {crumbtopian.boardingYear}!
+                </Fragment>
+              )
+            }
           </p>
 
           <div class="actions reveal" style="--reveal-delay: 0.2s">
