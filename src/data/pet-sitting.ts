@@ -114,6 +114,28 @@ export const crumbtopian = {
   formEndpoint: '',
 };
 
+// What backs the business, from the paperwork. The liability policy runs
+// Jan 1, 2027 to Jan 1, 2028 and renews each January; the Red Cross
+// certificate is valid until Dec 1, 2028. Policy and certificate numbers,
+// and the address on them, stay off the site.
+export const credentials = [
+  {
+    emoji: '🛡️',
+    title: 'Insured',
+    body: 'Pet sitter liability insurance through Pet Care Insurance, starting January 1, 2027. Proof available on request.',
+  },
+  {
+    emoji: '🩹',
+    title: 'Red Cross certified',
+    body: 'Cat and dog first aid and CPR, certified by the American Red Cross.',
+  },
+  {
+    emoji: '📜',
+    title: 'Registered business',
+    body: 'Registered in Oregon as Shelby Mason DBA Crumbtopian Pet Care.',
+  },
+];
+
 export const directBookingSteps = [
   {
     title: 'Send a booking request',
@@ -121,7 +143,7 @@ export const directBookingSteps = [
   },
   {
     title: 'Meet and greet',
-    body: 'I come by for a free meet-and-greet at your home to meet your pet and see the space.',
+    body: 'We get together at your home or mine for a free meet-and-greet, so I can meet your pet and see the space.',
   },
   {
     title: 'I confirm your booking',
@@ -129,16 +151,32 @@ export const directBookingSteps = [
   },
   {
     title: 'Sign and lock in',
-    body: 'Sign the service agreement and intake form, then pay to lock in your dates.',
+    body: 'Sign the service agreement and intake form. Payment is due the day your booking starts, by Venmo, PayPal, Zelle, or Cash App.',
   },
 ];
 
-// Direct-booking rates, from the business plan's pricing menu. These apply
+// Direct-booking rates, from the business kit's pricing menu. These apply
 // only to bookings made with Crumbtopian directly; Rover bookings use the
 // rates on the Rover profile.
 type PriceItem = { name: string; detail?: string; price: string; unit?: string };
 
-export const directPricing: { services: PriceItem[]; addOns: PriceItem[]; serviceArea: string } = {
+// One line of the boarding and small-pet table: a night of boarding at my
+// home, each additional pet, and a home visit for the same kind of pet.
+type BoardingRate = {
+  pet: string;
+  detail?: string;
+  perNight: string;
+  additional: string;
+  additionalNote?: string;
+  homeVisit: string;
+};
+
+export const directPricing: {
+  services: PriceItem[];
+  addOns: PriceItem[];
+  boarding: { intro: string; visitLength: string; rates: BoardingRate[]; notes: string[] };
+  serviceArea: string;
+} = {
   services: [
     {
       name: 'Drop-in visit, 30 min',
@@ -162,23 +200,45 @@ export const directPricing: { services: PriceItem[]; addOns: PriceItem[]; servic
       price: '$65',
       unit: 'per night',
     },
-    // new with Crumbtopian; priced before direct booking opens
-    { name: 'Boarding', detail: 'Overnight care for your pet at my home', price: 'TBD' },
-    { name: 'Exotic pet care', detail: 'Any pet besides a cat, dog, or rabbit', price: 'TBD' },
   ],
   addOns: [
     { name: 'Each additional dog', detail: 'In the same home', price: '+$12', unit: 'per visit' },
     { name: 'Each additional cat', detail: 'In the same home', price: '+$7', unit: 'per visit' },
     { name: 'Medication', detail: 'Oral or topical', price: 'Included' },
     { name: 'Injections', detail: 'Insulin and similar, after training', price: '+$10', unit: 'per visit' },
+    {
+      name: 'Holiday visit',
+      detail: "Around Thanksgiving, Christmas, and New Year's, on dates announced each year",
+      price: '+$8',
+      unit: 'per visit',
+    },
+    { name: 'Holiday overnight', detail: 'House sitting or boarding on those same dates', price: '+$10', unit: 'per night' },
     { name: 'Last-minute booking', detail: "Under 24 hours' notice", price: '+$5' },
-    { name: 'Travel', detail: 'Vancouver, WA, or beyond my 8-mile radius', price: '+$10', unit: 'per visit' },
+    // Vancouver, WA visits are Rover only, so the direct menu leaves them out
+    { name: 'Travel', detail: 'Beyond my 8-mile radius', price: '+$10', unit: 'per visit' },
     { name: 'Mail, plants, and trash bins', detail: 'Included with overnight stays', price: '+$5', unit: 'per drop-in' },
   ],
-  serviceArea: 'I serve an 8-mile radius around <strong>North Portland</strong>, including Vancouver, WA.',
+  // new with Crumbtopian
+  boarding: {
+    intro: 'Boarding is at my home, for small dogs, rabbits, and small pets. You provide the cage or enclosure, food, and bedding. Home visits for these pets are available too.',
+    visitLength: '20–30 min',
+    rates: [
+      { pet: 'Small dog', detail: 'Under 40 lb', perNight: '$55', additional: '+$35', homeVisit: '$25' },
+      { pet: 'Rabbit', perNight: '$35', additional: '+$10', additionalNote: 'bonded pair', homeVisit: '$22' },
+      { pet: 'Guinea pig', perNight: '$25', additional: '+$8', homeVisit: '$20' },
+      { pet: 'Chinchilla', perNight: '$25', additional: '+$8', homeVisit: '$20' },
+      { pet: 'Hamster, mouse, rat, or other small rodent', perNight: '$20', additional: '+$6', homeVisit: '$20' },
+    ],
+    notes: [
+      'Holiday boarding adds $10 per night and needs a $25 deposit at booking.',
+      'Each additional animal on a home visit adds $5.',
+    ],
+  },
+  serviceArea:
+    "I serve an 8-mile radius around <strong>North Portland</strong>. Direct booking isn't available in Vancouver, WA, so Vancouver visits stay on Rover.",
 };
 
-// The booking request form, from the business plan. It comes before the
+// The booking request form, from the business kit. It comes before the
 // meet-and-greet; the full intake form follows once a booking is confirmed.
 type BookingField = {
   label: string;
@@ -216,9 +276,27 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
     note: 'One set per pet. You can add more than one.',
     fields: [
       { label: 'Name', name: 'pet-name', type: 'text', required: true },
-      { label: 'Species', name: 'pet-species', type: 'select', required: true, options: ['Dog', 'Cat', 'Rabbit', 'Other'] },
+      {
+        label: 'Species',
+        name: 'pet-species',
+        type: 'select',
+        required: true,
+        options: [
+          'Dog',
+          'Cat',
+          'Rabbit',
+          'Guinea pig',
+          'Chinchilla',
+          'Hamster',
+          'Mouse',
+          'Rat',
+          'Other small rodent',
+          'Other',
+        ],
+      },
       { label: 'Breed and age', name: 'pet-breed-age', type: 'text', required: true },
-      { label: 'Weight (dogs)', name: 'pet-weight', type: 'text' },
+      // required for dogs only, so it's a hint rather than a required field
+      { label: 'Weight (dogs)', name: 'pet-weight', type: 'text', hint: 'Required for dogs.' },
       { label: 'Spayed or neutered', name: 'pet-fixed', type: 'radio', options: ['Yes', 'No'] },
       {
         label: 'Up to date on vaccinations',
@@ -226,6 +304,7 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
         type: 'radio',
         required: true,
         options: ['Yes', 'No'],
+        hint: 'For boarding, dogs need current vaccines, rabbits need a current RHDV2 vaccine, and small mammals need a recent health note from a vet.',
       },
       {
         label: 'Any bite history, fear, or behavior concerns I should know about?',
@@ -255,12 +334,13 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
           'Dog walk, 30 min',
           'Dog walk, 60 min',
           'Overnight house sitting',
-          'Boarding',
-          'Exotic pet care',
+          'Boarding at my home',
         ],
+        hint: 'Boarding is for small dogs under 40 lb, rabbits, guinea pigs, chinchillas, hamsters, mice, rats, and other small rodents.',
       },
       { label: 'Start date', name: 'start-date', type: 'date', required: true },
       { label: 'End date', name: 'end-date', type: 'date', required: true },
+      { label: 'For boarding, drop-off and pick-up times', name: 'boarding-times', type: 'text' },
       { label: 'One-time or recurring?', name: 'frequency', type: 'radio', options: ['One-time', 'Recurring'] },
       { label: 'If recurring, which days and times?', name: 'recurring', type: 'text' },
       { label: 'Preferred visit times', name: 'visit-times', type: 'checkbox', options: ['Morning', 'Midday', 'Evening'] },
@@ -270,13 +350,21 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
         type: 'checkbox',
         options: ['Mail', 'Plants', 'Trash bins'],
       },
+      {
+        label: 'For boarding, will you provide the cage or enclosure, food, and bedding?',
+        name: 'boarding-supplies',
+        type: 'radio',
+        options: ['Yes', 'No'],
+        hint: 'Required for rabbits, guinea pigs, chinchillas, and small rodents.',
+      },
     ],
   },
   {
     title: 'Meet-and-greet',
     fields: [
       { label: 'Two or three days and times that work for you', name: 'meet-times', type: 'textarea', required: true },
-      { label: 'Who will be home for the meet-and-greet?', name: 'meet-who', type: 'text' },
+      { label: 'Would you like to meet at your home or mine?', name: 'meet-place', type: 'radio', options: ['Your home', 'Mine'] },
+      { label: 'Who will be there?', name: 'meet-who', type: 'text' },
       { label: 'Parking, gate, or building access notes', name: 'meet-access', type: 'textarea' },
     ],
   },
