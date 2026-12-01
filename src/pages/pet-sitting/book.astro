@@ -39,7 +39,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
         </h1>
         <p class="lead reveal" style="--reveal-delay: 0.12s">
           {crumbtopian.name} is my own pet care business, launching in {crumbtopian.launchYear}.
-          Booking directly skips the Rover booking fee and opens up more services, including
+          Booking directly skips the Rover booking fee, and in {crumbtopian.boardingYear} it opens up
           boarding at my home for small dogs, rabbits, and other small pets.
         </p>
         <ul class="credentials reveal" style="--reveal-delay: 0.14s" aria-label="Credentials">
@@ -223,7 +223,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
               <thead>
                 <tr>
                   <th scope="col">Pet</th>
-                  <th scope="col">Boarding <span class="unit">per night</span></th>
+                  <th scope="col">Boarding <span class="unit">per night, from {crumbtopian.boardingYear}</span></th>
                   <th scope="col">Each additional</th>
                   <th scope="col">Home visit <span class="unit">{directPricing.boarding.visitLength}</span></th>
                 </tr>

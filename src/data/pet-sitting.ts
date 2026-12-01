@@ -110,6 +110,8 @@ export const bookingSteps = [
 export const crumbtopian = {
   name: 'Crumbtopian Pet Care',
   launchYear: 2027,
+  // boarding at my home comes a year after launch
+  boardingYear: 2028,
   bookingOpen: false,
   formEndpoint: '',
 };
@@ -220,7 +222,7 @@ export const directPricing: {
   ],
   // new with Crumbtopian
   boarding: {
-    intro: 'Boarding is at my home, for small dogs, rabbits, and small pets. You provide the cage or enclosure, food, and bedding. Home visits for these pets are available too.',
+    intro: `Boarding at my home starts in ${crumbtopian.boardingYear}, for small dogs, rabbits, and small pets. You provide the cage or enclosure, food, and bedding. Home visits for these pets start when I launch in ${crumbtopian.launchYear}.`,
     visitLength: '20–30 min',
     rates: [
       { pet: 'Small dog', detail: 'Under 40 lb', perNight: '$55', additional: '+$35', homeVisit: '$25' },
@@ -334,7 +336,7 @@ export const bookingForm: { title: string; note?: string; fields: BookingField[]
           'Dog walk, 30 min',
           'Dog walk, 60 min',
           'Overnight house sitting',
-          'Boarding at my home',
+          `Boarding at my home (from ${crumbtopian.boardingYear})`,
         ],
         hint: 'Boarding is for small dogs under 40 lb, rabbits, guinea pigs, chinchillas, hamsters, mice, rats, and other small rodents.',
       },
