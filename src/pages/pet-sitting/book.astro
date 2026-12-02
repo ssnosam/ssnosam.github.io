@@ -21,6 +21,16 @@ import '../../styles/theme-beige.css';
 // pets, keeps dates in range, and sends the request without leaving the page.
 const isOpen = directBookingOpen;
 
+// The pricing menu in two columns. While boarding is off, small-pet home
+// visits get their own card under Services; once it's on, they move into
+// the full-width boarding table below instead.
+const { boardingOpen } = crumbtopian;
+const menuColumns = [
+  { title: 'Services', items: directPricing.services },
+  { title: 'Add-ons and fees', items: directPricing.addOns },
+];
+const { smallPets } = directPricing;
+
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
@@ -47,15 +57,12 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
             <p class="lead reveal" style="--reveal-delay: 0.12s">
               {crumbtopian.name} is my own pet care business. Direct booking is open for drop-in
               visits, dog walks, and overnight house sitting, starting in{' '}
-              {crumbtopian.availableFromLabel}. Booking directly skips the Rover booking fee, and in{' '}
-              {crumbtopian.boardingYear} it opens up boarding at my home for small dogs, rabbits, and
-              other small pets.
+              {crumbtopian.availableFromLabel}. Booking directly skips the Rover booking fee.
             </p>
           ) : (
             <p class="lead reveal" style="--reveal-delay: 0.12s">
               {crumbtopian.name} is my own pet care business, launching in {crumbtopian.launchYear}.
-              Booking directly skips the Rover booking fee, and in {crumbtopian.boardingYear} it opens
-              up boarding at my home for small dogs, rabbits, and other small pets.
+              Booking directly skips the Rover booking fee.
             </p>
           )
         }
@@ -279,69 +286,110 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 
         <div class="menu-grid">
           {
-            [
-              { title: 'Services', items: directPricing.services },
-              { title: 'Add-ons and fees', items: directPricing.addOns },
-            ].map((menu, i) => (
-              <div class="menu-card reveal" style={`--reveal-delay: ${0.12 + i * 0.08}s`}>
-                <h3>{menu.title}</h3>
-                <ul class="menu-list">
-                  {menu.items.map((item) => (
-                    <li class="menu-item">
-                      <div class="menu-name">
-                        <span class="menu-item-title">{item.name}</span>
-                        {item.detail && <span class="menu-detail">{item.detail}</span>}
-                      </div>
-                      <div class="menu-price">
-                        <span class="price">{item.price}</span>
-                        {item.unit && <span class="unit">{item.unit}</span>}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+            menuColumns.map((menu, col) => (
+              <div class="menu-column">
+                <div class="menu-card reveal" style={`--reveal-delay: ${0.12 + col * 0.08}s`}>
+                  <h3>{menu.title}</h3>
+                  <ul class="menu-list">
+                    {menu.items.map((item) => (
+                      <li class="menu-item">
+                        <div class="menu-name">
+                          <span class="menu-item-title">{item.name}</span>
+                          {item.detail && <span class="menu-detail">{item.detail}</span>}
+                        </div>
+                        <div class="menu-price">
+                          <span class="price">{item.price}</span>
+                          {item.unit && <span class="unit">{item.unit}</span>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {col === 0 && !boardingOpen && (
+                  <div class="menu-card reveal" style="--reveal-delay: 0.2s">
+                    <h3>{smallPets.title}</h3>
+                    <p class="menu-intro">{smallPets.intro}</p>
+                    <table class="visit-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Pet</th>
+                          <th scope="col">30 min</th>
+                          <th scope="col">60 min</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {smallPets.rates.map((rate) => (
+                          <tr>
+                            <th scope="row">
+                              <span class="menu-item-title">{rate.pet}</span>
+                            </th>
+                            <td>
+                              <span class="price">{rate.visit30}</span>
+                            </td>
+                            <td>
+                              <span class="price">{rate.visit60}</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <ul class="menu-notes">
+                      {smallPets.notes.map((note) => (
+                        <li>{note}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             ))
           }
 
-          <div class="menu-card boarding-card reveal" style="--reveal-delay: 0.28s">
-            <h3>Boarding and small pets</h3>
-            <p class="menu-intro">{directPricing.boarding.intro}</p>
-            <table class="boarding-table">
-              <thead>
-                <tr>
-                  <th scope="col">Pet</th>
-                  <th scope="col">Boarding <span class="unit">per night, from {crumbtopian.boardingYear}</span></th>
-                  <th scope="col">Each additional</th>
-                  <th scope="col">Home visit <span class="unit">{directPricing.boarding.visitLength}</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {
-                  directPricing.boarding.rates.map((rate) => (
-                    <tr>
-                      <th scope="row">
-                        <span class="menu-item-title">{rate.pet}</span>
-                        {rate.detail && <span class="menu-detail">{rate.detail}</span>}
-                      </th>
-                      <td data-label="Per night">
-                        <span class="price">{rate.perNight}</span>
-                      </td>
-                      <td data-label="Each extra">
-                        <span class="price">{rate.additional}</span>
-                        {rate.additionalNote && <span class="unit">{rate.additionalNote}</span>}
-                      </td>
-                      <td data-label="Home visit">
-                        <span class="price">{rate.homeVisit}</span>
-                      </td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-            <ul class="menu-notes">
-              {directPricing.boarding.notes.map((note) => <li>{note}</li>)}
-            </ul>
-          </div>
+          {boardingOpen && (
+            <div class="menu-card boarding-card reveal" style="--reveal-delay: 0.28s">
+              <h3>Boarding and small pets</h3>
+              <p class="menu-intro">{directPricing.boarding.intro}</p>
+              <table class="boarding-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Pet</th>
+                    <th scope="col">Boarding <span class="unit">per night, from {crumbtopian.boardingYear}</span></th>
+                    <th scope="col">Each additional</th>
+                    <th scope="col">Home visit <span class="unit">30 min</span></th>
+                    <th scope="col">Home visit <span class="unit">60 min</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {
+                    directPricing.boarding.rates.map((rate) => (
+                      <tr>
+                        <th scope="row">
+                          <span class="menu-item-title">{rate.pet}</span>
+                          {rate.detail && <span class="menu-detail">{rate.detail}</span>}
+                        </th>
+                        <td data-label="Per night">
+                          <span class="price">{rate.perNight}</span>
+                        </td>
+                        <td data-label="Each extra">
+                          <span class="price">{rate.additional}</span>
+                          {rate.additionalNote && <span class="unit">{rate.additionalNote}</span>}
+                        </td>
+                        <td data-label="Visit, 30 min">
+                          <span class="price">{rate.visit30}</span>
+                        </td>
+                        <td data-label="Visit, 60 min">
+                          <span class="price">{rate.visit60}</span>
+                        </td>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+              <ul class="menu-notes">
+                {directPricing.boarding.notes.map((note) => <li>{note}</li>)}
+              </ul>
+            </div>
+          )}
         </div>
 
         <p class="service-area reveal">
@@ -868,6 +916,11 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     margin-top: var(--space-6);
   }
 
+  .menu-column {
+    display: grid;
+    gap: var(--space-4);
+  }
+
   .menu-card {
     padding: var(--space-5);
     background: var(--color-surface);
@@ -936,8 +989,8 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     white-space: nowrap;
   }
 
-  /* boarding has three prices per pet, so it gets the full width and a
-     real table, ruled like the menu lines above it */
+  /* boarding has four prices per pet, so it gets the full width. It and
+     the small-pet visits are real tables, ruled like the menu lines */
   .boarding-card {
     grid-column: 1 / -1;
   }
@@ -948,25 +1001,30 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     font-size: var(--text-sm);
   }
 
-  .boarding-table {
+  .boarding-table,
+  .visit-table {
     width: 100%;
     border-collapse: collapse;
   }
 
   .boarding-table th,
-  .boarding-table td {
+  .boarding-table td,
+  .visit-table th,
+  .visit-table td {
     padding: var(--space-3) 0 var(--space-3) var(--space-4);
     font-weight: normal;
     text-align: right;
     vertical-align: baseline;
   }
 
-  .boarding-table th:first-child {
+  .boarding-table th:first-child,
+  .visit-table th:first-child {
     padding-left: 0;
     text-align: left;
   }
 
-  .boarding-table thead th {
+  .boarding-table thead th,
+  .visit-table thead th {
     padding-top: 0;
     font-size: var(--text-xs);
     font-weight: 600;
@@ -974,18 +1032,27 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
     vertical-align: bottom;
   }
 
-  .boarding-table tbody tr {
+  .boarding-table tbody tr,
+  .visit-table tbody tr {
     border-top: 1px dashed var(--color-mark, var(--color-border));
   }
 
   .boarding-table .unit,
   .boarding-table .price,
-  .boarding-table th[scope='row'] > span {
+  .boarding-table th[scope='row'] > span,
+  .visit-table .price {
     display: block;
   }
 
   .boarding-table thead .unit {
     font-weight: normal;
+  }
+
+  /* the price columns shrink to fit, leaving the rest to the pet's name */
+  .visit-table td,
+  .visit-table thead th:not(:first-child) {
+    width: 1%;
+    white-space: nowrap;
   }
 
   .menu-notes {
@@ -1093,15 +1160,15 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
       padding: var(--space-4);
     }
 
-    /* too narrow for four columns: each pet becomes its own block, with its
-       three prices side by side and labelled underneath the name */
+    /* too narrow for five columns: each pet becomes its own block, with its
+       four prices in a 2 by 2 grid, labelled, underneath the name */
     .boarding-table thead {
       display: none;
     }
 
     .boarding-table tbody tr {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: var(--space-2) var(--space-3);
       padding: var(--space-3) 0;
     }

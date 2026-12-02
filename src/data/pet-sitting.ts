@@ -114,8 +114,11 @@ export const crumbtopian = {
   // the earliest date a direct booking can start
   availableFrom: '2027-01-01',
   availableFromLabel: 'January 2027',
-  // Boarding at my home comes later. Until `boardingOpen` is true, the
-  // booking form leaves out the boarding option and its questions.
+  // Boarding at my home comes later. Until `boardingOpen` is true, the site
+  // doesn't mention it: the form leaves out the boarding option and its
+  // questions, and the pricing menu shows small-pet home visits in place of
+  // the boarding table. Turning it on brings those back; the intros on the
+  // pet care and booking pages would need a line about boarding too.
   boardingYear: 2028,
   boardingOpen: false,
   // shown in place of the form once a request is sent
@@ -176,20 +179,43 @@ export const directBookingSteps = [
 type PriceItem = { name: string; detail?: string; price: string; unit?: string };
 
 // One line of the boarding and small-pet table: a night of boarding at my
-// home, each additional pet, and a home visit for the same kind of pet.
+// home, each additional pet, and 30- and 60-minute home visits for the same
+// kind of pet. Visits come in 30-minute increments like drop-ins, and a
+// 60-minute visit costs $13 more, the same step as a drop-in.
 type BoardingRate = {
   pet: string;
   detail?: string;
   perNight: string;
   additional: string;
   additionalNote?: string;
-  homeVisit: string;
+  visit30: string;
+  visit60: string;
+  boardingOnly?: boolean;
 };
+
+const smallPetRates: BoardingRate[] = [
+  // dogs book drop-in visits from the main menu, so this row shows only in
+  // the boarding table
+  {
+    pet: 'Small dog',
+    detail: 'Under 40 lb',
+    perNight: '$55',
+    additional: '+$35',
+    visit30: '$25',
+    visit60: '$38',
+    boardingOnly: true,
+  },
+  { pet: 'Rabbit', perNight: '$35', additional: '+$10', additionalNote: 'bonded pair', visit30: '$22', visit60: '$35' },
+  { pet: 'Guinea pig', perNight: '$25', additional: '+$8', visit30: '$20', visit60: '$33' },
+  { pet: 'Chinchilla', perNight: '$25', additional: '+$8', visit30: '$20', visit60: '$33' },
+  { pet: 'Hamster, mouse, rat, or other small rodent', perNight: '$20', additional: '+$6', visit30: '$20', visit60: '$33' },
+];
 
 export const directPricing: {
   services: PriceItem[];
   addOns: PriceItem[];
-  boarding: { intro: string; visitLength: string; rates: BoardingRate[]; notes: string[] };
+  boarding: { intro: string; rates: BoardingRate[]; notes: string[] };
+  smallPets: { title: string; intro: string; rates: BoardingRate[]; notes: string[] };
   serviceArea: string;
 } = {
   services: [
@@ -227,7 +253,12 @@ export const directPricing: {
       price: '+$8',
       unit: 'per visit',
     },
-    { name: 'Holiday overnight', detail: 'House sitting or boarding on those same dates', price: '+$10', unit: 'per night' },
+    {
+      name: 'Holiday overnight',
+      detail: boardingOpen ? 'House sitting or boarding on those same dates' : 'House sitting on those same dates',
+      price: '+$10',
+      unit: 'per night',
+    },
     { name: 'Last-minute booking', detail: "Under 24 hours' notice", price: '+$5' },
     // Vancouver, WA visits are Rover only, so the direct menu leaves them out
     { name: 'Travel', detail: 'Beyond my 8-mile radius', price: '+$10', unit: 'per visit' },
@@ -236,18 +267,19 @@ export const directPricing: {
   // new with Crumbtopian
   boarding: {
     intro: `Boarding at my home starts in ${crumbtopian.boardingYear}, for small dogs, rabbits, and small pets. You provide the cage or enclosure, food, and bedding. Home visits for these pets start when I launch in ${crumbtopian.launchYear}.`,
-    visitLength: '20–30 min',
-    rates: [
-      { pet: 'Small dog', detail: 'Under 40 lb', perNight: '$55', additional: '+$35', homeVisit: '$25' },
-      { pet: 'Rabbit', perNight: '$35', additional: '+$10', additionalNote: 'bonded pair', homeVisit: '$22' },
-      { pet: 'Guinea pig', perNight: '$25', additional: '+$8', homeVisit: '$20' },
-      { pet: 'Chinchilla', perNight: '$25', additional: '+$8', homeVisit: '$20' },
-      { pet: 'Hamster, mouse, rat, or other small rodent', perNight: '$20', additional: '+$6', homeVisit: '$20' },
-    ],
+    rates: smallPetRates,
     notes: [
       'Holiday boarding adds $10 per night and needs a $25 deposit at booking.',
       'Each additional animal on a home visit adds $5.',
     ],
+  },
+  // Shown in place of the boarding table while boarding is off: just the
+  // home visit prices from the same rates.
+  smallPets: {
+    title: 'Small pet visits',
+    intro: 'Home visits for rabbits, guinea pigs, chinchillas, and small rodents, priced per visit.',
+    rates: smallPetRates.filter((rate) => !rate.boardingOnly),
+    notes: ['Each additional animal on a home visit adds $5.'],
   },
   serviceArea:
     "I serve an 8-mile radius around <strong>North Portland</strong>. Direct booking isn't available in Vancouver, WA, so Vancouver visits stay on Rover.",
@@ -359,9 +391,11 @@ export const bookingForm: { title: string; note?: string; repeatable?: boolean; 
           'Overnight house sitting',
           ...(boardingOpen ? ['Boarding at my home'] : []),
         ],
-        hint: boardingOpen
-          ? 'Boarding is for small dogs under 40 lb, rabbits, guinea pigs, chinchillas, hamsters, mice, rats, and other small rodents.'
-          : `Boarding at my home opens in ${crumbtopian.boardingYear}.`,
+        ...(boardingOpen
+          ? {
+              hint: 'Boarding is for small dogs under 40 lb, rabbits, guinea pigs, chinchillas, hamsters, mice, rats, and other small rodents.',
+            }
+          : {}),
       },
       {
         label: 'Start date',
